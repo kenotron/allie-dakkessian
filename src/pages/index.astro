@@ -280,23 +280,114 @@ const firstBookAnchor = books[0]?.data.anchor ?? 'books';
       box-shadow: -10px 22px 46px rgba(0, 0, 0, 0.5);
       border: 1px solid rgba(245, 240, 231, 0.16);
       background: #14161C;
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform, box-shadow;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      --mx: 50%;
+      --my: 35%;
+      --sheen: 0;
+    }
+    .book-plate.is-tilting {
+      transition: transform 0.08s linear, box-shadow 0.08s linear;
+    }
+    .book-plate::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: var(--sheen);
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        circle 260px at var(--mx) var(--my),
+        rgba(255, 250, 255, 0.2),
+        rgba(206, 184, 232, 0.07) 42%,
+        transparent 72%
+      );
+      mix-blend-mode: soft-light;
     }
     .book-plate::after {
       content: "";
       position: absolute;
       inset: 0;
+      z-index: 3;
       pointer-events: none;
       background: linear-gradient(90deg, rgba(0,0,0,0.32) 0%, rgba(255,255,255,0.12) 3.5%, rgba(0,0,0,0.1) 6.5%, transparent 11%, transparent 96%, rgba(0,0,0,0.2) 100%);
     }
     .book-plate img { width: 100%; aspect-ratio: 0.63; object-fit: cover; display: block; }
-    .cover-frame:hover .book-plate {
+    .cover-frame:hover .book-plate:not(.is-tilting) {
       transform: translateY(-4px);
       box-shadow: -12px 28px 54px rgba(0, 0, 0, 0.62);
     }
     .monograph-vellum .book-plate {
       border-color: rgba(29, 25, 36, 0.14);
       box-shadow: -10px 22px 44px rgba(29, 25, 36, 0.22);
+    }
+    .mono-book-col .book-plate { cursor: zoom-in; }
+
+    /* Minimal Jacket Plate Lightbox */
+    .plate-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 32px 24px;
+      background: rgba(12, 10, 16, 0.88);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .plate-lightbox.open { opacity: 1; pointer-events: auto; }
+    .plate-lightbox img {
+      max-height: min(80vh, 760px);
+      max-width: min(88vw, 520px);
+      width: auto;
+      height: auto;
+      border-radius: 2px 6px 6px 2px;
+      box-shadow: -16px 32px 72px rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(244, 239, 248, 0.18);
+      transform: scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .plate-lightbox.open img { transform: scale(1); }
+    .plate-lightbox-cap {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--vellum);
+      text-align: center;
+    }
+    .plate-lightbox-cap span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(245, 240, 231, 0.6);
+      margin-top: 4px;
+    }
+    .plate-lightbox-close {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 239, 248, 0.22);
+      background: rgba(20, 17, 26, 0.75);
+      color: var(--vellum);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .plate-lightbox-close:hover {
+      border-color: var(--lavender);
+      background: rgba(34, 28, 46, 0.9);
     }
     .cover-cap {
       margin-top: 12px;
@@ -635,7 +726,15 @@ const firstBookAnchor = books[0]?.data.anchor ?? 'books';
         <div class={`wrap mono-grid ${flip ? 'flip' : ''}`}>
           {!flip && (
             <div class="mono-book-col">
-              <div class="book-plate">
+              <div
+                class="book-plate"
+                role="button"
+                tabindex="0"
+                aria-label={`Inspect ${book.data.title} cover jacket`}
+                data-lightbox-src={asset(book.data.cover)}
+                data-lightbox-title={book.data.title}
+                data-lightbox-sub={book.data.series}
+              >
                 <img src={asset(book.data.cover)} alt={`${book.data.title} cover`} />
               </div>
               <div class="book-specs">
@@ -705,7 +804,15 @@ const firstBookAnchor = books[0]?.data.anchor ?? 'books';
 
           {flip && (
             <div class="mono-book-col">
-              <div class="book-plate">
+              <div
+                class="book-plate"
+                role="button"
+                tabindex="0"
+                aria-label={`Inspect ${book.data.title} cover jacket`}
+                data-lightbox-src={asset(book.data.cover)}
+                data-lightbox-title={book.data.title}
+                data-lightbox-sub={book.data.series}
+              >
                 <img src={asset(book.data.cover)} alt={`${book.data.title} cover`} />
               </div>
               <div class="book-specs">
@@ -877,6 +984,17 @@ const firstBookAnchor = books[0]?.data.anchor ?? 'books';
     </div>
   </footer>
 
+  <div class="plate-lightbox" id="plate-lightbox" aria-hidden="true">
+    <button class="plate-lightbox-close" type="button" id="plate-lightbox-close" aria-label="Close cover view">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+    </button>
+    <img id="plate-lightbox-img" src="" alt="" />
+    <div class="plate-lightbox-cap">
+      <strong id="plate-lightbox-title"></strong>
+      <span id="plate-lightbox-sub"></span>
+    </div>
+  </div>
+
   <script is:inline>
     document.querySelectorAll('[data-excerpt]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -897,6 +1015,92 @@ const firstBookAnchor = books[0]?.data.anchor ?? 'books';
         });
       });
     });
+
+    /* Subtle physical hardcover tilt + matte foil sheen on pointer hover (zero idle cover animation) */
+    (function () {
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (reduced || !finePointer) return;
+
+      document.querySelectorAll('.book-plate').forEach(function (plate) {
+        var isLight = Boolean(plate.closest('.monograph-vellum'));
+        var maxTilt = 5.5;
+
+        plate.addEventListener('pointerenter', function () {
+          plate.classList.add('is-tilting');
+          plate.style.setProperty('--sheen', isLight ? '0.95' : '0.85');
+        });
+
+        plate.addEventListener('pointermove', function (e) {
+          var r = plate.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var px = (e.clientX - r.left) / r.width;
+          var py = (e.clientY - r.top) / r.height;
+          var rx = (0.5 - py) * maxTilt * 2;
+          var ry = (px - 0.5) * maxTilt * 2;
+          var sx = (-10 - (px - 0.5) * 16).toFixed(1);
+          var sy = (26 + (0.5 - py) * 12).toFixed(1);
+          var shadowAlpha = isLight ? 'rgba(29, 25, 36, 0.28)' : 'rgba(0, 0, 0, 0.64)';
+
+          plate.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          plate.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+          plate.style.transform =
+            'perspective(1100px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px) scale(1.012)';
+          plate.style.boxShadow = sx + 'px ' + sy + 'px 54px ' + shadowAlpha;
+        });
+
+        plate.addEventListener('pointerleave', function () {
+          plate.classList.remove('is-tilting');
+          plate.style.setProperty('--sheen', '0');
+          plate.style.transform = '';
+          plate.style.boxShadow = '';
+        });
+      });
+    })();
+
+    /* Monograph jacket close-up lightbox */
+    (function () {
+      var box = document.getElementById('plate-lightbox');
+      var img = document.getElementById('plate-lightbox-img');
+      var title = document.getElementById('plate-lightbox-title');
+      var sub = document.getElementById('plate-lightbox-sub');
+      var closeBtn = document.getElementById('plate-lightbox-close');
+      if (!box || !img) return;
+
+      function openBox(el) {
+        img.src = el.dataset.lightboxSrc || '';
+        img.alt = (el.dataset.lightboxTitle || 'Book') + ' cover';
+        title.textContent = el.dataset.lightboxTitle || '';
+        sub.textContent = el.dataset.lightboxSub || '';
+        box.classList.add('open');
+        box.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeBox() {
+        box.classList.remove('open');
+        box.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('[data-lightbox-src]').forEach(function (el) {
+        el.addEventListener('click', function () { openBox(el); });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openBox(el);
+          }
+        });
+      });
+
+      closeBtn.addEventListener('click', closeBox);
+      box.addEventListener('click', function (e) {
+        if (e.target === box) closeBox();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && box.classList.contains('open')) closeBox();
+      });
+    })();
 
     (function () {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
