@@ -4,12 +4,46 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
-  <title>Allie Dakessian — Editorial CMS</title>
+  <title>Allie Dakessian — Editorial Studio</title>
   <link href="./config.yml" type="application/yaml" rel="cms-config-url" />
+  <script>
+    // Single-step Cloudflare Access handoff:
+    // 1. If redirected back from Cloudflare Access with #access_token=..., store the session
+    //    before Sveltia boots so the user lands straight inside the dashboard (no second screen).
+    // 2. If visiting /admin/ fresh with no session (and not explicitly signed out), jump
+    //    straight to the branded Cloudflare Access sign-in page.
+    (function () {
+      var DIRECT_AUTH_URL = 'https://allie-cms-auth.ken-14d.workers.dev/auth?return_to=admin';
+      var hash = window.location.hash || '';
+      var match = hash.match(/(?:^#|&)access_token=([^&]+)/);
+      if (match && match[1]) {
+        try {
+          var token = decodeURIComponent(match[1]);
+          localStorage.setItem('sveltia-cms.user', JSON.stringify({
+            backendName: 'github',
+            token: token,
+          }));
+        } catch (e) {}
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        return;
+      }
+
+      var host = window.location.hostname;
+      var isLocal = host === 'localhost' || host === '127.0.0.1';
+      if (!isLocal) {
+        try {
+          var stored = localStorage.getItem('sveltia-cms.user');
+          if (stored === null) {
+            window.location.replace(DIRECT_AUTH_URL);
+          }
+        } catch (e) {}
+      }
+    })();
+  </script>
 </head>
 <body>
   <script>
-    // Relabel Sveltia's Fluent-localized "Sign In with \u2068GitHub\u2069" button to "Sign In with Google".
+    // Relabel Sveltia's Fluent-localized sign-in button if the user explicitly signed out.
     (function () {
       var PATTERN = /Sign\s+In\s+with\s+[\u2066-\u2069\u200E\u200F]*GitHub[\u2066-\u2069\u200E\u200F]*/gi;
       var REPLACEMENT = 'Sign In with Google';

@@ -89,7 +89,18 @@ async function handleCloudflareAccessAuth(request, env) {
     // Verify the GitHub App credentials work before completing sign-in.
     await getGitHubInstallationToken(env);
     const sessionToken = await createSessionToken(email, env);
-    return renderCmsSuccess(sessionToken, env);
+    const reqUrl = new URL(request.url);
+    const adminUrl = (env.ADMIN_URL || 'https://kenotron.github.io/allie-dakkessian/admin/').trim();
+    if (reqUrl.searchParams.get('return_to') === 'admin') {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: `${adminUrl}#access_token=${encodeURIComponent(sessionToken)}`,
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+    return renderCmsSuccess(sessionToken, env, adminUrl);
   } catch (err) {
     return errorPage(500, `Authenticated as ${email}, but failed to initialize GitHub App session: ${err.message}`);
   }
@@ -514,17 +525,22 @@ function concatBytes(...arrays) {
 
 /* ======================== SVELTIA CMS HANDSHAKE ======================== */
 
-function renderCmsSuccess(token, env) {
+function renderCmsSuccess(token, env, adminUrl) {
   const allowedOrigins = getAllowedOrigins(env);
   const payload = JSON.stringify({ token, provider: 'github' });
+  const fallbackRedirect = `${adminUrl || 'https://kenotron.github.io/allie-dakkessian/admin/'}#access_token=${encodeURIComponent(token)}`;
 
   return html(`<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8" /><title>Signing in…</title></head>
 <body style="background:#110F16;color:#F6F3F0;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;">
-  <p>Completing sign-in…</p>
+  <p>Opening Editorial Studio…</p>
   <script>
     (function () {
+      if (!window.opener) {
+        window.location.replace(${JSON.stringify(fallbackRedirect)});
+        return;
+      }
       var allowed = ${JSON.stringify(allowedOrigins)};
       var message = 'authorization:github:success:' + ${JSON.stringify(payload)};
       function onMessage(e) {
