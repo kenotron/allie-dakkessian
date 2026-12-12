@@ -1,18 +1,17 @@
 ---
-order: 1
+order: 2
 title: An Exile's Tale
 anchor: exiles-tale
-kicker: The Rising Heiress / Recommended First Read
+kicker: The Rising Heiress / Prequel
 shortTag: Prequel
 specs: |-
-  - **Series:** *The Rising Heiress* (Prequel)
-  - **Recommended Order:** Start here
+  - **Series:** *The Rising Heiress* (Prequel, 2024)
   - **Editions:** Paperback, Kindle, Royal Road Sample
 theme: charcoal
 cover: /images/cover-exiles-tale.jpg
 backdrop: /images/backdrop-exiles-forest.jpg
 pullquote: Keira was an exile, and an exile has no place in this world, unless they create one.
-synopsis: Tired of being hunted, Keira built a hidden sanctuary for other outcasts and spent years outmaneuvering an ancient prophecy that has plagued her family for generations. When fate returns to collect its debt, she must decide what she is willing to risk to protect the home she built. Written so new readers can enter the trilogy here with no spoilers for *The Elven Princess*.
+synopsis: Tired of being hunted, Keira built a hidden sanctuary for other outcasts and spent years outmaneuvering an ancient prophecy that has plagued her family for generations. When fate returns to collect its debt, she must decide what she is willing to risk to protect the home she built. Continue the story in the prequel to *The Elven Princess*.
 excerpt: Keira was an exile, and an exile has no place in this world. They are cursed to forever be alone, destined to never have a steady place to lay their head. That is, unless they create one.
 excerptNote: Continue reading the full prologue and Chapter 1 free on [Royal Road](https://www.royalroad.com/fiction/88937/an-exiles-tale).
 buyUrl: https://a.co/d/jlGHuvj

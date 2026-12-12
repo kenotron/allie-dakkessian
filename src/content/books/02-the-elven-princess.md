@@ -1,11 +1,11 @@
 ---
-order: 2
+order: 1
 title: The Elven Princess
 anchor: elven-princess
 kicker: The Rising Heiress / Book One
 shortTag: Book One
 specs: |-
-  - **Series:** *The Rising Heiress* (Book 1)
+  - **Series:** *The Rising Heiress* (Book 1, 2021)
   - **Audiobook:** Narrated by Avery Caris
   - **Local Stockist:** We Be Book'N
 theme: vellum
