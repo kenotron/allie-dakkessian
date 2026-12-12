@@ -3,8 +3,7 @@ backend:
   repo: kenotron/allie-dakkessian
   branch: main
   auth_methods: [oauth]
-  # Deploy ./auth-worker (see auth-worker/README.md) and replace base_url with your live Worker URL:
-  base_url: https://allie-cms-auth.workers.dev
+  base_url: https://allie-cms-auth.ken-14d.workers.dev
 
 site_url: https://kenotron.github.io/allie-dakkessian/
 display_url: https://kenotron.github.io/allie-dakkessian/
