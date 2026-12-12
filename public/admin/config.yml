@@ -27,9 +27,14 @@ collections:
           - { label: Author Name, name: authorName, widget: string }
           - { label: Subtitle / Role, name: role, widget: string }
           - { label: Hero Kicker, name: heroKicker, widget: string }
-          - { label: Hero Headline (before italic word), name: heroTitleBefore, widget: string }
-          - { label: Hero Headline (italic accent word), name: heroTitleItalic, widget: string }
-          - { label: Hero Headline (after italic word), name: heroTitleAfter, widget: string }
+          - label: Hero Headline
+            name: heroTitle
+            widget: markdown
+            minimal: true
+            buttons: [italic]
+            editor_components: []
+            modes: [rich_text, raw]
+            hint: "Highlight any word and click Italic (or wrap in *asterisks* / <em>tags</em>) for the lavender accent."
           - { label: Hero Introduction, name: heroLead, widget: text }
           - { label: Colophon Highlight 1 Label, name: proof1Label, widget: string }
           - { label: Colophon Highlight 1 Detail, name: proof1Text, widget: string }

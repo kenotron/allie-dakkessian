@@ -17,6 +17,26 @@ const studioPlates = (await getCollection('studio')).sort((a, b) => a.data.order
 const forthcoming = (await getCollection('forthcoming')).sort((a, b) => a.data.order - b.data.order);
 const signings = (await getCollection('signings')).sort((a, b) => a.data.order - b.data.order);
 const firstBookAnchor = books[0]?.data.anchor ?? 'books';
+
+const parseInlineAccent = (input: string) => {
+  const parts: { text: string; em: boolean }[] = [];
+  const re = /<em>([\s\S]*?)<\/em>|\*([^*\n]+)\*|_([^_\n]+)_/gi;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(input)) !== null) {
+    if (match.index > last) {
+      parts.push({ text: input.slice(last, match.index), em: false });
+    }
+    parts.push({ text: match[1] ?? match[2] ?? match[3] ?? '', em: true });
+    last = re.lastIndex;
+  }
+  if (last < input.length) {
+    parts.push({ text: input.slice(last), em: false });
+  }
+  return parts;
+};
+
+const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -659,7 +679,9 @@ const firstBookAnchor = books[0]?.data.anchor ?? 'books';
     <div class="wrap hero-grid">
       <div>
         <div class="kicker">{settings.heroKicker}</div>
-        <h1>{settings.heroTitleBefore}<em>{settings.heroTitleItalic}</em>{settings.heroTitleAfter}</h1>
+        <h1>
+          {heroTitleParts.map((part) => (part.em ? <em>{part.text}</em> : part.text))}
+        </h1>
         <p class="hero-lead">{settings.heroLead}</p>
         <div class="cta-row">
           <a class="btn btn-primary" href={`#${firstBookAnchor}`}>
