@@ -8,6 +8,30 @@
   <link href="./config.yml" type="application/yaml" rel="cms-config-url" />
 </head>
 <body>
+  <script>
+    // Relabel Sveltia's default "Sign In with GitHub" button since sign-in is handled via Cloudflare Access (Email / IdP).
+    (function () {
+      function relabelSignIn(root) {
+        if (!root) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && /^\s*Sign\s+In\s+with\s+GitHub\s*$/i.test(node.nodeValue)) {
+            node.nodeValue = 'Sign In with Email';
+          }
+        }
+      }
+      var observer = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          relabelSignIn(mutations[i].target);
+        }
+      });
+      document.addEventListener('DOMContentLoaded', function () {
+        relabelSignIn(document.body);
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      });
+    })();
+  </script>
   <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
 </body>
 </html>

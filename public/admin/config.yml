@@ -4,6 +4,8 @@ backend:
   branch: main
   auth_methods: [oauth]
   base_url: https://allie-cms-auth.ken-14d.workers.dev
+  api_root: https://allie-cms-auth.ken-14d.workers.dev
+  graphql_api_root: https://allie-cms-auth.ken-14d.workers.dev/api/graphql
 
 site_url: https://kenotron.github.io/allie-dakkessian/
 display_url: https://kenotron.github.io/allie-dakkessian/
