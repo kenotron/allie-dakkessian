@@ -11,25 +11,66 @@
   <script>
     // Relabel Sveltia's default "Sign In with GitHub" button since sign-in is handled via Cloudflare Access (Email / IdP).
     (function () {
-      function relabelSignIn(root) {
-        if (!root) return;
-        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        var node;
-        while ((node = walker.nextNode())) {
-          if (node.nodeValue && /^\s*Sign\s+In\s+with\s+GitHub\s*$/i.test(node.nodeValue)) {
-            node.nodeValue = 'Sign In with Email';
-          }
+      var PATTERN = /Sign\s+In\s+with\s+GitHub/gi;
+      var REPLACEMENT = 'Sign In with Email';
+
+      function fixTextNode(node) {
+        if (node && node.nodeType === 3 && node.nodeValue && PATTERN.test(node.nodeValue)) {
+          PATTERN.lastIndex = 0;
+          node.nodeValue = node.nodeValue.replace(PATTERN, REPLACEMENT);
         }
       }
+
+      function fixElement(el) {
+        if (!el) return;
+        if (el.nodeType === 3) {
+          fixTextNode(el);
+          return;
+        }
+        if (el.nodeType === 1) {
+          var aria = el.getAttribute && el.getAttribute('aria-label');
+          if (aria && PATTERN.test(aria)) {
+            PATTERN.lastIndex = 0;
+            el.setAttribute('aria-label', aria.replace(PATTERN, REPLACEMENT));
+          }
+        }
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+          fixTextNode(node);
+        }
+      }
+
       var observer = new MutationObserver(function (mutations) {
         for (var i = 0; i < mutations.length; i++) {
-          relabelSignIn(mutations[i].target);
+          var m = mutations[i];
+          if (m.type === 'characterData') {
+            fixTextNode(m.target);
+          } else {
+            fixElement(m.target);
+            for (var j = 0; j < m.addedNodes.length; j++) {
+              fixElement(m.addedNodes[j]);
+            }
+          }
         }
       });
-      document.addEventListener('DOMContentLoaded', function () {
-        relabelSignIn(document.body);
-        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-      });
+
+      function start() {
+        fixElement(document.body);
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['aria-label'],
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+      } else {
+        start();
+      }
     })();
   </script>
   <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>

@@ -288,17 +288,17 @@ async function handleGitHubProxy(request, env, url, path) {
       body: bodyBuf,
     }, env);
 
-    // GitHub App installation tokens omit `permissions` on GET /repos/{owner}/{repo};
+    // GitHub App installation tokens return false/omitted `permissions` on GET /repos/{owner}/{repo};
     // Sveltia CMS checks `permissions.pull` and `permissions.push` to enable editing.
     if (path === repoPathPrefix && request.method === 'GET' && ghRes.ok) {
       const repoData = await ghRes.json();
       repoData.permissions = {
         admin: false,
         maintain: false,
-        push: true,
         triage: true,
-        pull: true,
         ...(repoData.permissions || {}),
+        pull: true,
+        push: true,
       };
       return json(repoData, 200, cors);
     }
