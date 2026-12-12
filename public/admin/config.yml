@@ -1,0 +1,146 @@
+backend:
+  name: github
+  repo: kenotron/allie-dakkessian
+  branch: main
+  # Optional: deploy https://github.com/sveltia/sveltia-cms-auth to a free Cloudflare Worker
+  # and uncomment base_url below to enable 1-click "Sign in with GitHub" OAuth.
+  # Without base_url, Sveltia CMS supports signing in directly with a GitHub Personal Access Token
+  # or editing locally in Chrome/Edge.
+  # base_url: https://allie-cms-auth.<your-subdomain>.workers.dev
+
+site_url: https://kenotron.github.io/allie-dakkessian/
+display_url: https://kenotron.github.io/allie-dakkessian/
+logo_url: ../images/mark-plum-ink.png
+
+media_folder: public/images
+public_folder: /images
+
+publish_mode: simple
+
+collections:
+  - name: site
+    label: Site Settings & Bio
+    files:
+      - name: settings
+        label: Homepage, Bio & Dispatches
+        file: src/content/site/settings.json
+        fields:
+          - { label: Author Name, name: authorName, widget: string }
+          - { label: Subtitle / Role, name: role, widget: string }
+          - { label: Hero Kicker, name: heroKicker, widget: string }
+          - { label: Hero Headline (before italic word), name: heroTitleBefore, widget: string }
+          - { label: Hero Headline (italic accent word), name: heroTitleItalic, widget: string }
+          - { label: Hero Headline (after italic word), name: heroTitleAfter, widget: string }
+          - { label: Hero Introduction, name: heroLead, widget: text }
+          - { label: Colophon Highlight 1 Label, name: proof1Label, widget: string }
+          - { label: Colophon Highlight 1 Detail, name: proof1Text, widget: string }
+          - { label: Colophon Highlight 2 Label, name: proof2Label, widget: string }
+          - { label: Colophon Highlight 2 Detail, name: proof2Text, widget: string }
+          - { label: Studio Section Title, name: studioTitle, widget: string }
+          - { label: Studio Section Intro, name: studioIntro, widget: text }
+          - { label: Studio Backdrop Image, name: studioBackdrop, widget: image }
+          - { label: Author Portrait, name: authorPhoto, widget: image }
+          - { label: Location Line, name: location, widget: string }
+          - { label: Inquiry Availability Note, name: inquiryNote, widget: string }
+          - { label: About Bio, name: bio, widget: text }
+          - { label: Endorsement Quote, name: endorsementQuote, widget: text }
+          - { label: Endorsement Attribution, name: endorsementAuthor, widget: string }
+          - { label: Substack URL, name: substackUrl, widget: string }
+          - { label: Substack Invitation Copy, name: substackCopy, widget: text }
+          - { label: Contact / Agent Email, name: contactEmail, widget: string, required: false }
+          - label: Social Links
+            name: socials
+            widget: list
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: URL, name: url, widget: string }
+
+  - name: books
+    label: Flagship Books
+    folder: src/content/books
+    create: true
+    slug: "{{order}}-{{slug}}"
+    sortable_fields: ["order", "title"]
+    fields:
+      - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
+      - { label: Title, name: title, widget: string }
+      - { label: Anchor Slug, name: anchor, widget: string, hint: "e.g. exiles-tale or elven-princess" }
+      - { label: Kicker, name: kicker, widget: string }
+      - { label: Short Tag (Hero Caption), name: shortTag, widget: string }
+      - { label: Series Label, name: series, widget: string }
+      - { label: Spec Line 2 Label, name: spec2Label, widget: string }
+      - { label: Spec Line 2 Value, name: spec2Value, widget: string }
+      - { label: Spec Line 3 Label, name: spec3Label, widget: string }
+      - { label: Spec Line 3 Value, name: spec3Value, widget: string }
+      - label: Visual Theme
+        name: theme
+        widget: select
+        options:
+          - { label: Charcoal Dark Forest, value: charcoal }
+          - { label: Warm Vellum Woodland, value: vellum }
+      - { label: Cover Image, name: cover, widget: image }
+      - { label: Backdrop Image, name: backdrop, widget: image, required: false }
+      - { label: Pull Quote, name: pullquote, widget: text }
+      - { label: Synopsis, name: synopsis, widget: text }
+      - { label: Opening Excerpt, name: excerpt, widget: text }
+      - { label: Excerpt Footer Note, name: excerptNote, widget: string }
+      - { label: Buy URL (Amazon / Retailer), name: buyUrl, widget: string, required: false }
+      - { label: Buy Button Label, name: buyLabel, widget: string, default: "Order on Amazon" }
+      - { label: Audible URL, name: audibleUrl, widget: string, required: false }
+      - { label: Audible Button Label, name: audibleLabel, widget: string, required: false }
+      - { label: Royal Road Free Sample URL, name: royalRoadUrl, widget: string, required: false }
+      - { label: Spotify Playlist URL, name: spotifyUrl, widget: string, required: false }
+      - { label: Pinterest Moodboard URL, name: pinterestUrl, widget: string, required: false }
+
+  - name: writing
+    label: Writing Elsewhere (Journals, Serials, Essays)
+    folder: src/content/writing
+    create: true
+    slug: "{{order}}-{{slug}}"
+    fields:
+      - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
+      - { label: Title, name: title, widget: string }
+      - { label: Venue / Publication, name: venue, widget: string, hint: "e.g. Harvest Journal (2025)" }
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - { label: Literary Journal, value: journal }
+          - { label: Short Fiction & Serials, value: short }
+          - { label: Essays & Free Samples, value: essay }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Link Label, name: linkLabel, widget: string, default: "Read" }
+      - { label: External URL (optional), name: url, widget: string, required: false }
+
+  - name: studio
+    label: Studio Art Plates
+    folder: src/content/studio
+    create: true
+    slug: "{{order}}-{{slug}}"
+    fields:
+      - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
+      - { label: Character / Piece Title, name: title, widget: string }
+      - { label: Plate Number, name: plateLabel, widget: string, hint: "e.g. Plate I" }
+      - { label: Artwork Image, name: image, widget: image }
+
+  - name: forthcoming
+    label: Forthcoming & In Progress
+    folder: src/content/forthcoming
+    create: true
+    slug: "{{order}}-{{slug}}"
+    fields:
+      - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
+      - { label: Stage Label, name: stage, widget: string, hint: "e.g. Querying & Revisions" }
+      - { label: Project Title, name: title, widget: string }
+      - { label: Description, name: description, widget: text }
+
+  - name: signings
+    label: Signings & Stockists
+    folder: src/content/signings
+    create: true
+    slug: "{{order}}-{{slug}}"
+    fields:
+      - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
+      - { label: Event / Bookstore Name, name: name, widget: string }
+      - { label: Details (optional), name: detail, widget: string, required: false }
+      - { label: Location / Date, name: location, widget: string }
