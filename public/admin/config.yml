@@ -2,11 +2,9 @@ backend:
   name: github
   repo: kenotron/allie-dakkessian
   branch: main
-  # Optional: deploy https://github.com/sveltia/sveltia-cms-auth to a free Cloudflare Worker
-  # and uncomment base_url below to enable 1-click "Sign in with GitHub" OAuth.
-  # Without base_url, Sveltia CMS supports signing in directly with a GitHub Personal Access Token
-  # or editing locally in Chrome/Edge.
-  # base_url: https://allie-cms-auth.<your-subdomain>.workers.dev
+  auth_methods: [oauth]
+  # Deploy ./auth-worker (see auth-worker/README.md) and replace base_url with your live Worker URL:
+  base_url: https://allie-cms-auth.workers.dev
 
 site_url: https://kenotron.github.io/allie-dakkessian/
 display_url: https://kenotron.github.io/allie-dakkessian/
