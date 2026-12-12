@@ -9,10 +9,10 @@
 </head>
 <body>
   <script>
-    // Relabel Sveltia's default "Sign In with GitHub" button since sign-in is handled via Cloudflare Access (Email / IdP).
+    // Relabel Sveltia's default "Sign In with GitHub" button to "Sign In with Google".
     (function () {
       var PATTERN = /Sign\s+In\s+with\s+GitHub/gi;
-      var REPLACEMENT = 'Sign In with Email';
+      var REPLACEMENT = 'Sign In with Google';
 
       function fixTextNode(node) {
         if (node && node.nodeType === 3 && node.nodeValue && PATTERN.test(node.nodeValue)) {
@@ -21,7 +21,22 @@
         }
       }
 
-      function fixElement(el) {
+      function fixButtons(root) {
+        if (!root || !root.querySelectorAll) return;
+        var buttons = root.querySelectorAll('button, [role="button"]');
+        for (var i = 0; i < buttons.length; i++) {
+          var btn = buttons[i];
+          var txt = (btn.textContent || '').trim();
+          if (/^Sign\s+In\s+with\s+GitHub$/i.test(txt)) {
+            var labelEl = btn.querySelector('.label') || btn;
+            if (labelEl.children.length === 0) {
+              labelEl.textContent = REPLACEMENT;
+            }
+          }
+        }
+      }
+
+      function fixTree(el) {
         if (!el) return;
         if (el.nodeType === 3) {
           fixTextNode(el);
@@ -33,6 +48,7 @@
             PATTERN.lastIndex = 0;
             el.setAttribute('aria-label', aria.replace(PATTERN, REPLACEMENT));
           }
+          fixButtons(el);
         }
         var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         var node;
@@ -46,17 +62,18 @@
           var m = mutations[i];
           if (m.type === 'characterData') {
             fixTextNode(m.target);
+            if (m.target.parentElement) fixButtons(m.target.parentElement);
           } else {
-            fixElement(m.target);
+            fixTree(m.target);
             for (var j = 0; j < m.addedNodes.length; j++) {
-              fixElement(m.addedNodes[j]);
+              fixTree(m.addedNodes[j]);
             }
           }
         }
       });
 
       function start() {
-        fixElement(document.body);
+        fixTree(document.body);
         observer.observe(document.body, {
           childList: true,
           subtree: true,
