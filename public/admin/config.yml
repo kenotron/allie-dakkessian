@@ -34,23 +34,69 @@ collections:
             buttons: [italic]
             editor_components: []
             modes: [rich_text, raw]
-            hint: "Highlight any word and click Italic (or wrap in *asterisks* / <em>tags</em>) for the lavender accent."
-          - { label: Hero Introduction, name: heroLead, widget: text }
-          - { label: Colophon Highlight 1 Label, name: proof1Label, widget: string }
-          - { label: Colophon Highlight 1 Detail, name: proof1Text, widget: string }
-          - { label: Colophon Highlight 2 Label, name: proof2Label, widget: string }
-          - { label: Colophon Highlight 2 Detail, name: proof2Text, widget: string }
+            hint: "Highlight any word and click Italic (or wrap in *asterisks*) for the lavender accent."
+          - label: Hero Introduction
+            name: heroLead
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, link]
+            editor_components: []
+            modes: [rich_text, raw]
+          - label: Hero Highlights
+            name: heroColophon
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, bulleted-list]
+            editor_components: []
+            modes: [rich_text, raw]
+            hint: "One bullet per highlight (use **bold** for the lead label)."
           - { label: Studio Section Title, name: studioTitle, widget: string }
-          - { label: Studio Section Intro, name: studioIntro, widget: text }
+          - label: Studio Section Intro
+            name: studioIntro
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, link]
+            editor_components: []
+            modes: [rich_text, raw]
           - { label: Studio Backdrop Image, name: studioBackdrop, widget: image }
           - { label: Author Portrait, name: authorPhoto, widget: image }
-          - { label: Location Line, name: location, widget: string }
-          - { label: Inquiry Availability Note, name: inquiryNote, widget: string }
-          - { label: About Bio, name: bio, widget: text }
-          - { label: Endorsement Quote, name: endorsementQuote, widget: text }
-          - { label: Endorsement Attribution, name: endorsementAuthor, widget: string }
+          - label: Location & Availability
+            name: byline
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, link]
+            editor_components: []
+            modes: [rich_text, raw]
+            hint: "Shown beside the botanical emblem under your portrait."
+          - label: About Bio
+            name: bio
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, link]
+            editor_components: []
+            modes: [rich_text, raw]
+          - label: Endorsement Quote
+            name: endorsementQuote
+            widget: markdown
+            minimal: true
+            buttons: [italic, bold]
+            editor_components: []
+            modes: [rich_text, raw]
+          - label: Endorsement Attribution
+            name: endorsementAuthor
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, link]
+            editor_components: []
+            modes: [rich_text, raw]
           - { label: Substack URL, name: substackUrl, widget: string }
-          - { label: Substack Invitation Copy, name: substackCopy, widget: text }
+          - label: Substack Invitation Copy
+            name: substackCopy
+            widget: markdown
+            minimal: true
+            buttons: [bold, italic, link]
+            editor_components: []
+            modes: [rich_text, raw]
           - { label: Contact / Agent Email, name: contactEmail, widget: string, required: false }
           - label: Social Links
             name: socials
@@ -71,11 +117,14 @@ collections:
       - { label: Anchor Slug, name: anchor, widget: string, hint: "e.g. exiles-tale or elven-princess" }
       - { label: Kicker, name: kicker, widget: string }
       - { label: Short Tag (Hero Caption), name: shortTag, widget: string }
-      - { label: Series Label, name: series, widget: string }
-      - { label: Spec Line 2 Label, name: spec2Label, widget: string }
-      - { label: Spec Line 2 Value, name: spec2Value, widget: string }
-      - { label: Spec Line 3 Label, name: spec3Label, widget: string }
-      - { label: Spec Line 3 Value, name: spec3Value, widget: string }
+      - label: Book Specs
+        name: specs
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic, bulleted-list, link]
+        editor_components: []
+        modes: [rich_text, raw]
+        hint: "One bullet per line under the cover (e.g. - **Series:** *The Rising Heiress*)."
       - label: Visual Theme
         name: theme
         widget: select
@@ -84,14 +133,37 @@ collections:
           - { label: Warm Vellum Woodland, value: vellum }
       - { label: Cover Image, name: cover, widget: image }
       - { label: Backdrop Image, name: backdrop, widget: image, required: false }
-      - { label: Pull Quote, name: pullquote, widget: text }
-      - { label: Synopsis, name: synopsis, widget: text }
-      - { label: Opening Excerpt, name: excerpt, widget: text }
-      - { label: Excerpt Footer Note, name: excerptNote, widget: string }
-      - { label: Buy URL (Amazon / Retailer), name: buyUrl, widget: string, required: false }
-      - { label: Buy Button Label, name: buyLabel, widget: string, default: "Order on Amazon" }
+      - label: Pull Quote
+        name: pullquote
+        widget: markdown
+        minimal: true
+        buttons: [italic, bold]
+        editor_components: []
+        modes: [rich_text, raw]
+      - label: Synopsis
+        name: synopsis
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic, link]
+        editor_components: []
+        modes: [rich_text, raw]
+      - label: Opening Excerpt
+        name: excerpt
+        widget: markdown
+        minimal: true
+        buttons: [italic, bold]
+        editor_components: []
+        modes: [rich_text, raw]
+      - label: Excerpt Footer Note
+        name: excerptNote
+        widget: markdown
+        minimal: true
+        buttons: [italic, bold, link]
+        editor_components: []
+        modes: [rich_text, raw]
+        required: false
+      - { label: Amazon / Retailer URL, name: buyUrl, widget: string, required: false }
       - { label: Audible URL, name: audibleUrl, widget: string, required: false }
-      - { label: Audible Button Label, name: audibleLabel, widget: string, required: false }
       - { label: Royal Road Free Sample URL, name: royalRoadUrl, widget: string, required: false }
       - { label: Spotify Playlist URL, name: spotifyUrl, widget: string, required: false }
       - { label: Pinterest Moodboard URL, name: pinterestUrl, widget: string, required: false }
@@ -112,8 +184,14 @@ collections:
           - { label: Literary Journal, value: journal }
           - { label: Short Fiction & Serials, value: short }
           - { label: Essays & Free Samples, value: essay }
-      - { label: Summary, name: summary, widget: text }
-      - { label: Link Label, name: linkLabel, widget: string, default: "Read" }
+      - label: Summary
+        name: summary
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic, link]
+        editor_components: []
+        modes: [rich_text, raw]
+      - { label: Link / Tag Label, name: linkLabel, widget: string, default: "Read" }
       - { label: External URL (optional), name: url, widget: string, required: false }
 
   - name: studio
@@ -136,15 +214,28 @@ collections:
       - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
       - { label: Stage Label, name: stage, widget: string, hint: "e.g. Querying & Revisions" }
       - { label: Project Title, name: title, widget: string }
-      - { label: Description, name: description, widget: text }
+      - label: Description
+        name: description
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic, link]
+        editor_components: []
+        modes: [rich_text, raw]
 
   - name: signings
     label: Signings & Stockists
     folder: src/content/signings
     create: true
     slug: "{{order}}-{{slug}}"
+    summary: "{{entry}} ({{location}})"
     fields:
       - { label: Display Order, name: order, widget: number, value_type: int, default: 1 }
-      - { label: Event / Bookstore Name, name: name, widget: string }
-      - { label: Details (optional), name: detail, widget: string, required: false }
+      - label: Event or Bookstore
+        name: entry
+        widget: markdown
+        minimal: true
+        buttons: [bold, italic, link]
+        editor_components: []
+        modes: [rich_text, raw]
+        hint: "Use **bold** for the venue name and add any notes inline (e.g. **Monroe Farmers Market** — Signed copies & art prints)."
       - { label: Location / Date, name: location, widget: string }

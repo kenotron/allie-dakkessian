@@ -1,6 +1,5 @@
 ---
 order: 1
-name: Monroe Farmers Market
-detail: Signed copies & art prints
+entry: "**Monroe Farmers Market** — Signed copies & art prints"
 location: Monroe, WA
 ---

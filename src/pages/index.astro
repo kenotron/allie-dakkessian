@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Icons from '../components/Icons.astro';
 import settings from '../content/site/settings.json';
+import { renderInlineMd, renderBlockMd, renderMdItems, stripMd } from '../lib/markdown';
 
 const rawBase = import.meta.env.BASE_URL || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
@@ -18,25 +19,8 @@ const forthcoming = (await getCollection('forthcoming')).sort((a, b) => a.data.o
 const signings = (await getCollection('signings')).sort((a, b) => a.data.order - b.data.order);
 const firstBookAnchor = books[0]?.data.anchor ?? 'books';
 
-const parseInlineAccent = (input: string) => {
-  const parts: { text: string; em: boolean }[] = [];
-  const re = /<em>([\s\S]*?)<\/em>|\*([^*\n]+)\*|_([^_\n]+)_/gi;
-  let last = 0;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(input)) !== null) {
-    if (match.index > last) {
-      parts.push({ text: input.slice(last, match.index), em: false });
-    }
-    parts.push({ text: match[1] ?? match[2] ?? match[3] ?? '', em: true });
-    last = re.lastIndex;
-  }
-  if (last < input.length) {
-    parts.push({ text: input.slice(last), em: false });
-  }
-  return parts;
-};
-
-const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
+const heroHighlights = renderMdItems(settings.heroColophon);
+const colophonIcons = ['i-headphones', 'i-bookmark', 'i-feather'];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -44,7 +28,7 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{settings.authorName} — Author &amp; Illustrator</title>
-  <meta name="description" content={settings.heroLead} />
+  <meta name="description" content={stripMd(settings.heroLead)} />
   <link rel="icon" type="image/png" href={asset('/images/mark-plum-ink.png')} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -264,7 +248,7 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
       letter-spacing: -0.01em;
       margin-bottom: 22px;
     }
-    .hero h1 em { font-style: italic; color: var(--lavender-light); font-weight: 400; }
+    .hero h1 :global(em) { font-style: italic; color: var(--lavender-light); font-weight: 400; }
     .hero-lead {
       font-size: 16px;
       line-height: 1.7;
@@ -283,8 +267,22 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
       font-size: 12.5px;
       color: rgba(245, 240, 231, 0.68);
     }
-    .hero-colophon span { display: inline-flex; align-items: center; gap: 7px; }
-    .hero-colophon strong { color: var(--vellum); font-weight: 500; }
+    .hero-colophon > span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-colophon :global(strong) { color: var(--vellum); font-weight: 500; }
+
+    /* Shared Markdown prose styling for CMS-authored rich fields */
+    .md-prose :global(p + p) { margin-top: 12px; }
+    .md-prose :global(a) {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 1px;
+    }
+    .md-prose :global(a:hover) { opacity: 0.82; }
+    .md-prose :global(em) { font-style: italic; }
+    .md-prose :global(strong) { font-weight: 600; }
+    .md-prose :global(ul) { padding-left: 18px; margin-top: 8px; }
+    .md-prose :global(li + li) { margin-top: 4px; }
 
     .hero-covers {
       display: grid;
@@ -496,8 +494,12 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
       background: rgba(17, 15, 22, 0.52);
     }
     .excerpt-drawer.open { display: block; }
-    .excerpt-drawer p { font-family: var(--font-serif); font-size: 20px; line-height: 1.65; }
+    .excerpt-drawer :global(p) { font-family: var(--font-serif); font-size: 20px; line-height: 1.65; }
+    .excerpt-drawer :global(p + p) { margin-top: 14px; }
     .excerpt-foot { margin-top: 14px; font-size: 12.5px; opacity: 0.78; }
+    .book-specs :global(strong) { font-weight: 600; }
+    .monograph-charcoal .book-specs :global(strong) { color: var(--vellum); }
+    .signing-row :global(strong) { font-weight: 600; color: var(--ink); }
 
     /* Writing Elsewhere Ledger */
     .ledger-section {
@@ -679,10 +681,8 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
     <div class="wrap hero-grid">
       <div>
         <div class="kicker">{settings.heroKicker}</div>
-        <h1>
-          {heroTitleParts.map((part) => (part.em ? <em>{part.text}</em> : part.text))}
-        </h1>
-        <p class="hero-lead">{settings.heroLead}</p>
+        <h1 set:html={renderInlineMd(settings.heroTitle)} />
+        <p class="hero-lead md-prose" set:html={renderInlineMd(settings.heroLead)} />
         <div class="cta-row">
           <a class="btn btn-primary" href={`#${firstBookAnchor}`}>
             <span>Where to Begin</span>
@@ -695,14 +695,12 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
         </div>
 
         <div class="hero-colophon">
-          <span>
-            <svg class="ico ico-sm"><use href="#i-headphones" /></svg>
-            <strong>{settings.proof1Label}</strong> {settings.proof1Text}
-          </span>
-          <span>
-            <svg class="ico ico-sm"><use href="#i-bookmark" /></svg>
-            <strong>{settings.proof2Label}</strong> {settings.proof2Text}
-          </span>
+          {heroHighlights.map((itemHtml, i) => (
+            <span>
+              <svg class="ico ico-sm"><use href={`#${colophonIcons[i % colophonIcons.length]}`} /></svg>
+              <span set:html={itemHtml} />
+            </span>
+          ))}
         </div>
       </div>
 
@@ -727,6 +725,7 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
     const isVellum = book.data.theme === 'vellum';
     const flip = idx % 2 === 1;
     const exId = `excerpt-${book.data.anchor}`;
+    const specItems = renderMdItems(book.data.specs);
     return (
       <section
         class={`monograph ${isVellum ? 'monograph-vellum' : 'monograph-charcoal'} ${book.data.backdrop ? 'photo-section' : ''}`}
@@ -755,14 +754,14 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
                 aria-label={`Inspect ${book.data.title} cover jacket`}
                 data-lightbox-src={asset(book.data.cover)}
                 data-lightbox-title={book.data.title}
-                data-lightbox-sub={book.data.series}
+                data-lightbox-sub={book.data.kicker}
               >
                 <img src={asset(book.data.cover)} alt={`${book.data.title} cover`} />
               </div>
-              <div class="book-specs">
-                <span><strong>Series:</strong> {book.data.series}</span>
-                <span><strong>{book.data.spec2Label}:</strong> {book.data.spec2Value}</span>
-                <span><strong>{book.data.spec3Label}:</strong> {book.data.spec3Value}</span>
+              <div class="book-specs md-prose">
+                {specItems.map((specHtml) => (
+                  <span set:html={specHtml} />
+                ))}
               </div>
             </div>
           )}
@@ -770,8 +769,8 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
           <div>
             <div class={`kicker ${isVellum ? 'kicker-light' : ''}`}>{book.data.kicker}</div>
             <h2>{book.data.title}</h2>
-            <div class="pullquote">“{book.data.pullquote}”</div>
-            <p class="synopsis">{book.data.synopsis}</p>
+            <div class="pullquote md-prose">“<Fragment set:html={renderInlineMd(book.data.pullquote)} />”</div>
+            <div class="synopsis md-prose" set:html={renderBlockMd(book.data.synopsis)} />
 
             <div class="cta-row">
               <button class={`btn ${isVellum ? 'btn-ink' : 'btn-primary'}`} data-excerpt={exId}>
@@ -781,11 +780,11 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
               {book.data.audibleUrl ? (
                 <a class={`btn ${isVellum ? 'btn-ghost-light' : 'btn-ghost-dark'}`} href={book.data.audibleUrl} target="_blank" rel="noopener">
                   <svg class="ico"><use href="#i-headphones" /></svg>
-                  <span>{book.data.audibleLabel || 'Listen on Audible'}</span>
+                  <span>Listen on Audible</span>
                 </a>
               ) : book.data.buyUrl && (
                 <a class={`btn ${isVellum ? 'btn-ghost-light' : 'btn-ghost-dark'}`} href={book.data.buyUrl} target="_blank" rel="noopener">
-                  <span>{book.data.buyLabel}</span>
+                  <span>Order on Amazon</span>
                   <svg class="ico ico-sm"><use href="#i-arrow-ur" /></svg>
                 </a>
               )}
@@ -794,7 +793,7 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
             <div class="world-links">
               {book.data.buyUrl && book.data.audibleUrl && (
                 <a class="meta-link" href={book.data.buyUrl} target="_blank" rel="noopener">
-                  <span>{book.data.buyLabel}</span>
+                  <span>Order on Amazon</span>
                   <svg class="ico ico-sm"><use href="#i-arrow-ur" /></svg>
                 </a>
               )}
@@ -818,9 +817,11 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
               )}
             </div>
 
-            <div class="excerpt-drawer" id={exId}>
-              <p>“{book.data.excerpt}”</p>
-              <div class="excerpt-foot">{book.data.excerptNote}</div>
+            <div class="excerpt-drawer md-prose" id={exId}>
+              <div set:html={renderBlockMd(book.data.excerpt)} />
+              {book.data.excerptNote && (
+                <div class="excerpt-foot" set:html={renderInlineMd(book.data.excerptNote)} />
+              )}
             </div>
           </div>
 
@@ -833,14 +834,14 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
                 aria-label={`Inspect ${book.data.title} cover jacket`}
                 data-lightbox-src={asset(book.data.cover)}
                 data-lightbox-title={book.data.title}
-                data-lightbox-sub={book.data.series}
+                data-lightbox-sub={book.data.kicker}
               >
                 <img src={asset(book.data.cover)} alt={`${book.data.title} cover`} />
               </div>
-              <div class="book-specs">
-                <span><strong>Series:</strong> {book.data.series}</span>
-                <span><strong>{book.data.spec2Label}:</strong> {book.data.spec2Value}</span>
-                <span><strong>{book.data.spec3Label}:</strong> {book.data.spec3Value}</span>
+              <div class="book-specs md-prose">
+                {specItems.map((specHtml) => (
+                  <span set:html={specHtml} />
+                ))}
               </div>
             </div>
           )}
@@ -869,9 +870,9 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
         {writing.map((item) => (
           <div class="ledger-row" data-cat={item.data.category}>
             <span class="ledger-venue">{item.data.venue}</span>
-            <div class="ledger-main">
-              <strong>{item.data.title}</strong>
-              <p>{item.data.summary}</p>
+            <div class="ledger-main md-prose">
+              <strong set:html={renderInlineMd(item.data.title)} />
+              <p set:html={renderInlineMd(item.data.summary)} />
             </div>
             {item.data.url ? (
               <a class="ledger-action" href={item.data.url} target="_blank" rel="noopener">
@@ -894,7 +895,7 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
     <div class="wrap">
       <div class="kicker">Illustration &amp; Forthcoming Fiction</div>
       <h2 style="font-family:var(--font-serif); font-size:clamp(34px,4vw,48px); font-weight:500;">{settings.studioTitle}</h2>
-      <p class="studio-intro">{settings.studioIntro}</p>
+      <p class="studio-intro md-prose" set:html={renderInlineMd(settings.studioIntro)} />
 
       <div class="plates-grid">
         {studioPlates.map((plate) => (
@@ -912,10 +913,10 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
         <div class="kicker">Forthcoming &amp; In Progress</div>
         <div class="forthcoming-grid">
           {forthcoming.map((fc) => (
-            <div class="fc-item">
+            <div class="fc-item md-prose">
               <div class="fc-stage">{fc.data.stage}</div>
               <h3>{fc.data.title}</h3>
-              <p>{fc.data.description}</p>
+              <p set:html={renderInlineMd(fc.data.description)} />
             </div>
           ))}
         </div>
@@ -930,31 +931,25 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
         <img class="about-photo" src={asset(settings.authorPhoto)} alt={`${settings.authorName} portrait`} loading="lazy" />
         <div style="margin-top:16px; display:flex; align-items:center; gap:12px;">
           <img src={asset('/images/mark-plum-ink.png')} alt={`${settings.authorName} botanical emblem`} style="height:48px; width:auto;" />
-          <div style="font-size:12px; color:var(--ink-muted); line-height:1.45;">
-            {settings.location}<br />
-            {settings.inquiryNote}
-          </div>
+          <div class="md-prose" style="font-size:12px; color:var(--ink-muted); line-height:1.45;" set:html={renderInlineMd(settings.byline)} />
         </div>
       </div>
 
       <div>
         <div class="kicker kicker-light">About the Author</div>
         <h2 style="font-family:var(--font-serif); font-size:clamp(34px,4vw,48px); font-weight:500; margin-bottom:16px;">{settings.authorName}</h2>
-        <p style="max-width:620px; color:var(--ink-muted); margin-bottom:14px;">{settings.bio}</p>
+        <div class="md-prose" style="max-width:620px; color:var(--ink-muted); margin-bottom:14px;" set:html={renderBlockMd(settings.bio)} />
 
-        <div class="endorsement">
-          <blockquote>“{settings.endorsementQuote}”</blockquote>
-          <cite>{settings.endorsementAuthor}</cite>
+        <div class="endorsement md-prose">
+          <blockquote>“<Fragment set:html={renderInlineMd(settings.endorsementQuote)} />”</blockquote>
+          <cite set:html={renderInlineMd(settings.endorsementAuthor)} />
         </div>
 
         <div class="kicker kicker-light" style="margin-bottom:8px;">Appearances &amp; Local Shelves</div>
         <div class="signings-list">
           {signings.map((s) => (
             <div class="signing-row">
-              <span>
-                <strong>{s.data.name}</strong>
-                {s.data.detail && ` (${s.data.detail})`}
-              </span>
+              <span class="md-prose" set:html={renderInlineMd(s.data.entry)} />
               <span>{s.data.location}</span>
             </div>
           ))}
@@ -979,9 +974,7 @@ const heroTitleParts = parseInlineAccent(settings.heroTitle || '');
 
         <div>
           <div class="kicker" style="margin-bottom:8px;">Letters via Substack</div>
-          <p style="font-size:13.5px; color:rgba(245,240,231,0.74); max-width:440px; margin-bottom:16px;">
-            {settings.substackCopy}
-          </p>
+          <p class="md-prose" style="font-size:13.5px; color:rgba(245,240,231,0.74); max-width:440px; margin-bottom:16px;" set:html={renderInlineMd(settings.substackCopy)} />
           <a class="btn btn-primary" href={settings.substackUrl} target="_blank" rel="noopener">
             <svg class="ico ico-sm"><use href="#i-mail" /></svg>
             <span>Subscribe on Substack</span>
