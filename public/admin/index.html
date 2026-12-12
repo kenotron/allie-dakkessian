@@ -9,9 +9,9 @@
 </head>
 <body>
   <script>
-    // Relabel Sveltia's default "Sign In with GitHub" button to "Sign In with Google".
+    // Relabel Sveltia's Fluent-localized "Sign In with \u2068GitHub\u2069" button to "Sign In with Google".
     (function () {
-      var PATTERN = /Sign\s+In\s+with\s+GitHub/gi;
+      var PATTERN = /Sign\s+In\s+with\s+[\u2066-\u2069\u200E\u200F]*GitHub[\u2066-\u2069\u200E\u200F]*/gi;
       var REPLACEMENT = 'Sign In with Google';
 
       function fixTextNode(node) {
@@ -21,19 +21,15 @@
         }
       }
 
-      function fixButtons(root) {
-        if (!root || !root.querySelectorAll) return;
-        var buttons = root.querySelectorAll('button, [role="button"]');
-        for (var i = 0; i < buttons.length; i++) {
-          var btn = buttons[i];
-          var txt = (btn.textContent || '').trim();
-          if (/^Sign\s+In\s+with\s+GitHub$/i.test(txt)) {
-            var labelEl = btn.querySelector('.label') || btn;
-            if (labelEl.children.length === 0) {
-              labelEl.textContent = REPLACEMENT;
-            }
+      function fixAttrs(el) {
+        if (!el || el.nodeType !== 1 || !el.getAttribute) return;
+        ['aria-label', 'data-label', 'title'].forEach(function (attr) {
+          var val = el.getAttribute(attr);
+          if (val && PATTERN.test(val)) {
+            PATTERN.lastIndex = 0;
+            el.setAttribute(attr, val.replace(PATTERN, REPLACEMENT));
           }
-        }
+        });
       }
 
       function fixTree(el) {
@@ -43,12 +39,9 @@
           return;
         }
         if (el.nodeType === 1) {
-          var aria = el.getAttribute && el.getAttribute('aria-label');
-          if (aria && PATTERN.test(aria)) {
-            PATTERN.lastIndex = 0;
-            el.setAttribute('aria-label', aria.replace(PATTERN, REPLACEMENT));
-          }
-          fixButtons(el);
+          fixAttrs(el);
+          var els = el.querySelectorAll ? el.querySelectorAll('[aria-label], [data-label], [title]') : [];
+          for (var i = 0; i < els.length; i++) fixAttrs(els[i]);
         }
         var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         var node;
@@ -62,7 +55,8 @@
           var m = mutations[i];
           if (m.type === 'characterData') {
             fixTextNode(m.target);
-            if (m.target.parentElement) fixButtons(m.target.parentElement);
+          } else if (m.type === 'attributes') {
+            fixAttrs(m.target);
           } else {
             fixTree(m.target);
             for (var j = 0; j < m.addedNodes.length; j++) {
@@ -79,7 +73,7 @@
           subtree: true,
           characterData: true,
           attributes: true,
-          attributeFilter: ['aria-label'],
+          attributeFilter: ['aria-label', 'data-label', 'title'],
         });
       }
 
@@ -90,6 +84,6 @@
       }
     })();
   </script>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>
+  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 </body>
 </html>

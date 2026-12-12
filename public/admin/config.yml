@@ -9,7 +9,8 @@ backend:
 
 site_url: https://kenotron.github.io/allie-dakkessian/
 display_url: https://kenotron.github.io/allie-dakkessian/
-logo_url: ../images/mark-plum-ink.png
+logo:
+  src: ../images/mark-plum-ink.png
 
 media_folder: public/images
 public_folder: /images
