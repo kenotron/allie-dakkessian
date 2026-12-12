@@ -7,3 +7,6 @@ ALLOWED_EMAILS = "gizzar@gmail.com"
 ALLOWED_ORIGINS = "https://kenotron.github.io,https://alliedakessian.com,https://www.alliedakessian.com"
 GITHUB_REPO_OWNER = "kenotron"
 GITHUB_REPO_NAME = "allie-dakkessian"
+# Set these two via wrangler secret put (or uncomment here after creating your Cloudflare Access App):
+# CF_ACCESS_TEAM_DOMAIN = "<your-team>.cloudflareaccess.com"
+# CF_ACCESS_AUD = "<your-application-audience-tag>"
